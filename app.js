@@ -188,7 +188,10 @@ document.querySelectorAll('.panel[id^="p-d"]').forEach(panel=>{
   return {t:li.querySelector('.time').textContent,a:g('.what').textContent,s:[...li.querySelectorAll(':scope>.body>.addr')].map(x=>x.textContent).join('\n'),m:memo?lines(memo):'',k:li.classList.contains('star'),map:map?map.getAttribute('href'):'',v:v.map(n=>n.outerHTML).join('')}});
  let list=read()[day]||base,editing=false;
  // 저장해 둔 수정본도 바우처 버튼과 저녁 후보 목록은 최신 내용을 따른다
- list=list.map(x=>{if(x.raw)return base.find(b=>b.raw)||x;const b=base.find(b=>b.a===x.a);return b?{...x,v:b.v}:x});
+ const rawBase=base.find(b=>b.raw);
+ // 예전에는 삭제를 누르면 후보 목록 전체가 지워졌으므로 그 경우는 되살린다
+ if(rawBase&&!list.some(x=>x.raw)){const at=list.findIndex(y=>mins(y.t)!=null&&mins(y.t)>=19*60);list=[...list];list.splice(at<0?list.length:at,0,rawBase)}
+ list=list.map(x=>{if(x.raw)return rawBase?{...rawBase,gone:x.gone,off:x.off}:x;const b=base.find(b=>b.a===x.a);return b?{...x,v:b.v}:x});
  const bar=el('div','pbar'),tg=el('button','copy inline'),add=el('button','copy inline','+ 일정 추가'),rs=el('button','copy inline','원래대로');
  for(const b of [tg,add,rs])b.type='button';bar.append(tg,add,rs);ol.before(bar);
  const save=()=>{const o=read();o[day]=list;write(o);draw()};
@@ -200,15 +203,22 @@ document.querySelectorAll('.panel[id^="p-d"]').forEach(panel=>{
    if(raw!==(x.map||''))n.map=link;else if(s!==x.s)n.map=s?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(s.split('\n')[0]):'';
    list=[...list];if(i!=null&&n.t===x.t)list[i]=n;else{if(i!=null)list.splice(i,1);const t=mins(n.t);let at=t==null?-1:list.findIndex(y=>mins(y.t)!=null&&mins(y.t)>t);list.splice(at<0?list.length:at,0,n)}save()};
   dlg.showModal()}
+ function prune(li,x,i){const det=li.querySelector('details');if(!det)return;const gone=x.gone||[];det.open=true;let n=0,total=0;
+  det.querySelectorAll('.it').forEach(c=>{const name=c.querySelector('.what').textContent;if(gone.includes(name)){c.remove();return}
+   total++;const t=c.querySelector('.time');if(t.textContent.startsWith('후보'))t.textContent='후보 '+(++n);
+   if(editing){const acts=el('div','acts'),d=el('button','copy inline','이 후보 삭제');d.type='button';
+    d.onclick=()=>{if(d.dataset.sure){list=list.map((y,j)=>j===i?{...y,gone:[...gone,name]}:y);save()}else{d.dataset.sure=1;d.textContent='한 번 더 누르면 삭제'}};
+    acts.append(d);c.querySelector('.body').append(acts)}});
+  det.querySelector('summary').textContent='저녁 후보 '+total+'곳 보기'}
  function draw(){ol.textContent='';
-  list.forEach((x,i)=>{const li=el('li','it'+(x.k?' star':''));
-   if(x.raw){li.innerHTML=x.raw}else{const body=el('div','body');body.append(el('div','what',x.a));
+  list.forEach((x,i)=>{if(x.off)return;const li=el('li','it'+(x.k?' star':''));
+   if(x.raw){li.innerHTML=x.raw;prune(li,x,i)}else{const body=el('div','body');body.append(el('div','what',x.a));
     if(x.s)x.s.split('\n').forEach(t=>body.append(el('div','addr',t)));
     if(x.m){const m=el('div','memo',x.m);m.style.whiteSpace='pre-line';body.append(m)}
     if(x.map&&x.map.startsWith('https://')){const a=el('a','map','지도');a.href=x.map;a.target='_blank';a.rel='noopener';body.append(a)}
     if(x.v)body.insertAdjacentHTML('beforeend',x.v);li.append(el('div','time',x.t),body)}
    if(editing){const acts=el('div','acts'),m=el('button','copy inline','수정'),d=el('button','copy inline','삭제');m.type=d.type='button';
-    m.onclick=()=>form(i);d.onclick=()=>{if(d.dataset.sure){list=list.filter((_,j)=>j!==i);save()}else{d.dataset.sure=1;d.textContent='한 번 더 누르면 삭제'}};
+    m.onclick=()=>form(i);if(x.raw)d.textContent='후보 목록 전체 삭제';d.onclick=()=>{if(d.dataset.sure){list=x.raw?list.map((y,j)=>j===i?{...y,off:true}:y):list.filter((_,j)=>j!==i);save()}else{d.dataset.sure=1;d.textContent='한 번 더 누르면 삭제'}};
     if(!x.raw)acts.append(m);acts.append(d);(li.querySelector('.body')||li).append(acts)}
    ol.append(li)});
   menus(ol);tg.textContent=editing?'편집 끝내기':'일정 편집';add.hidden=!editing;rs.hidden=!editing||!read()[day];if(window.vmark)window.vmark()}

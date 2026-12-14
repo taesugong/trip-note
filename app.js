@@ -139,20 +139,22 @@ dl={save:async({filename,data})=>{const a=document.createElement('a');a.href=URL
  window.claude.use('downloads').then(d=>{if(d){dl=d;$('file').hidden=false}});
  const db=await window.claude.use('db');clearTimeout(t);if(db)useDb(db);else useLocal()})();
 (()=>{
-const RIDE={'20':'픽업','21':'전용차','24':'페리'};
+const RIDE={'20':'픽업','21':'전용차','24':'선착장'};
+const flights=(d,w)=>{for(const it of document.querySelectorAll('#p-d'+d+' .it')){const t=it.querySelector('.what');if(t&&t.textContent.includes(w))return [...it.querySelectorAll('[data-v]')]}return []};
 const find=(d,w)=>{for(const it of document.querySelectorAll('#p-d'+d+' .it')){const t=it.querySelector('.what'),b=it.querySelector('[data-v]');if(t&&b&&t.textContent.includes(w))return b.dataset.v}return ''};
 for(const id of ['sum','stay','move']){const panel=document.getElementById('p-'+id);if(!panel)continue;let sec=id;
  for(const n of panel.children){
   if(n.tagName==='H2'){const t=n.firstChild?n.firstChild.textContent:'';if(id==='sum')sec=t.startsWith('항공')?'flight':t.startsWith('숙소')?'stay':t.startsWith('이동')?'move':'';continue}
   if(n.tagName!=='SECTION')continue;const h=n.querySelector('h3');if(!h)continue;
   const title=h.textContent,m=/12\/(\d\d)/.exec(n.textContent),d=m&&m[1];let key='';
-  if(sec==='flight')key=title.startsWith('가는')?'flight-out':title.startsWith('오는')?'flight-back':'';
+  let fl=[];if(sec==='flight')fl=title.startsWith('가는')?flights(20,'인천 출발'):title.startsWith('오는')?flights(26,'LJ132'):[];
   else if(sec==='stay')key=d?find(d,'체크인'):'';
-  else if(sec==='move'){const hm=/12\/(\d\d)/.exec(title),day=hm&&hm[1];key=title.includes('항공')?(day==='20'?'flight-out':'flight-back'):(RIDE[day]?find(day,RIDE[day]):'')}
+  else if(sec==='move'){const hm=/12\/(\d\d)/.exec(title),day=hm&&hm[1];if(title.includes('항공'))fl=day==='20'?flights(20,'인천 출발'):flights(26,'LJ132');else key=RIDE[day]?find(day,RIDE[day]):''}
   const bar=document.createElement('div');bar.className='pbar';
   if(sec==='stay'){const c=n.querySelector('button.copy[data-c]'),name=title.replace(/^[①-⑨]\s*/,'').split('|')[0].trim(),a=document.createElement('a');
    a.className='map';a.textContent='구글지도';a.target='_blank';a.rel='noopener';a.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(name+(c?' '+c.dataset.c:''));
    if(c)c.remove();bar.append(a)}
+  for(const f of fl)bar.append(f.cloneNode(true));
   if(key){const b=document.createElement('button');b.type='button';b.className='vbtn has';b.dataset.v=key;b.textContent='바우처 보기';bar.append(b)}
   if(bar.children.length)n.append(bar)}}
 if(window.vmark)window.vmark();
@@ -182,9 +184,11 @@ dlg.querySelector('form').onsubmit=()=>{done&&done()};
 document.querySelectorAll('.panel[id^="p-d"]').forEach(panel=>{
  const day=panel.id.slice(2),ol=panel.querySelector(':scope>ol.tl');if(!ol)return;
  const base=[...ol.children].map(li=>{if(li.querySelector('details'))return {raw:li.innerHTML,t:''};
-  const g=s=>li.querySelector(':scope>.body>'+s),map=g('a.map'),v=g('.vbtn'),memo=g('.memo');
-  return {t:li.querySelector('.time').textContent,a:g('.what').textContent,s:[...li.querySelectorAll(':scope>.body>.addr')].map(x=>x.textContent).join('\n'),m:memo?lines(memo):'',k:li.classList.contains('star'),map:map?map.getAttribute('href'):'',v:v?v.outerHTML:''}});
+  const g=s=>li.querySelector(':scope>.body>'+s),map=g('a.map'),v=[...li.querySelectorAll(':scope>.body>.vbtn')],memo=g('.memo');
+  return {t:li.querySelector('.time').textContent,a:g('.what').textContent,s:[...li.querySelectorAll(':scope>.body>.addr')].map(x=>x.textContent).join('\n'),m:memo?lines(memo):'',k:li.classList.contains('star'),map:map?map.getAttribute('href'):'',v:v.map(n=>n.outerHTML).join('')}});
  let list=read()[day]||base,editing=false;
+ // 저장해 둔 수정본도 바우처 버튼과 저녁 후보 목록은 최신 내용을 따른다
+ list=list.map(x=>{if(x.raw)return base.find(b=>b.raw)||x;const b=base.find(b=>b.a===x.a);return b?{...x,v:b.v}:x});
  const bar=el('div','pbar'),tg=el('button','copy inline'),add=el('button','copy inline','+ 일정 추가'),rs=el('button','copy inline','원래대로');
  for(const b of [tg,add,rs])b.type='button';bar.append(tg,add,rs);ol.before(bar);
  const save=()=>{const o=read();o[day]=list;write(o);draw()};
@@ -244,6 +248,57 @@ function draw(){card.textContent='';const st=get(STATE,{});
 tg.onclick=()=>{editing=!editing;draw()};
 rs.onclick=()=>{if(!rs.dataset.sure){rs.dataset.sure=1;rs.textContent='수정한 내용을 버릴까요? 한 번 더';return}delete rs.dataset.sure;rs.textContent='원래대로';try{localStorage.removeItem(KEY)}catch(e){}list=JSON.parse(JSON.stringify(base));draw()};
 list=JSON.parse(JSON.stringify(list));draw();
+})();
+(()=>{
+const sum=document.getElementById('p-sum');if(!sum)return;
+const b=document.createElement('button');b.type='button';b.className='main printbtn';
+if(!window.claude){b.textContent='일정 전체 PDF 저장 · 인쇄';
+ b.onclick=()=>{document.querySelectorAll('.panel details').forEach(d=>d.open=true);window.print()};sum.prepend(b);return}
+const LABEL='일정 전체 PDF 받기';b.textContent=LABEL;
+const load=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>{s.remove();no(new Error('load'))};document.head.append(s)});
+const SKIP='section:has(#export),form,dialog,.seg,.pbar,.acts,.map,.vbtn,.copy,.main,#dbmsg,textarea,[hidden]';
+const W=718,H=1040;
+async function make(){
+ if(!window.html2canvas)await load('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
+ if(!window.jspdf)await load('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+ const stage=document.createElement('div');stage.className='pdfstage';document.body.append(stage);
+ try{
+  const pages=[];let page,chain=[],last=[];
+  const fresh=()=>{page=document.createElement('div');page.className='pdfpage';stage.append(page);pages.push(page);chain=[]};
+  const put=(node,wraps)=>{let parent=page,i=0;
+   while(i<wraps.length&&chain[i]&&chain[i].src===wraps[i]){parent=chain[i].el;i++}
+   chain.length=i;
+   for(;i<wraps.length;i++){const c=wraps[i].cloneNode(false);c.removeAttribute('id');c.removeAttribute('hidden');if(c.tagName==='DETAILS')c.open=true;parent.append(c);chain.push({src:wraps[i],el:c});parent=c}
+   const c=node.cloneNode(true);c.removeAttribute('id');c.querySelectorAll(SKIP).forEach(n=>n.remove());c.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));c.querySelectorAll('details').forEach(d=>d.open=true);
+   parent.append(c);return c};
+  const place=(node,wraps)=>{let c=put(node,wraps);
+   if(page.scrollHeight>H&&page.textContent!==c.textContent){c.remove();for(let j=chain.length-1;j>=0;j--)if(!chain[j].el.children.length&&!chain[j].el.textContent.trim())chain[j].el.remove();
+    const carry=last.length&&/^(H2|H3)$/.test(last[last.length-1].node.tagName)?last.splice(-2).filter(u=>/^(H2|H3)$/.test(u.node.tagName)||u.node.classList.contains('stay')):[];
+    carry.forEach(u=>u.el.remove());fresh();carry.forEach(u=>{u.el=put(u.node,u.wraps)});c=put(node,wraps)}
+   last.push({node,wraps,el:c});if(last.length>3)last.shift()};
+  const walk=(node,wraps)=>{if(node.nodeType!==1||node.matches(SKIP))return;
+   const split=node.matches('ol,details,section,.list')||node.id==='list'||node.id==='chart'||(node.matches('.card,div:not(.it):not(.leg):not(.row):not(.tiles):not(.stay):not(.kv),li')&&node.children.length>1&&(node.querySelector('details,ol,label,.row')||node.textContent.length>700));
+   if(split&&node.children.length){for(const k of node.children)walk(k,[...wraps,node])}else place(node,wraps)};
+  fresh();
+  const panels=['sum','d20','d21','d22','d23','d24','d25','d26','stay','move','ferry','money','check'];
+  for(const id of panels){const p=document.getElementById('p-'+id);if(!p)continue;
+   if((id==='money'||id==='check')&&page.childNodes.length){fresh();last=[]}
+   for(const k of p.children)walk(k,[p])}
+  const pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4',compress:true});
+  const used=pages.filter(p=>p.textContent.trim());
+  for(let i=0;i<used.length;i++){b.textContent='PDF 만드는 중 '+(i+1)+' / '+used.length;
+   const cv=await window.html2canvas(used[i],{scale:2,backgroundColor:'#ffffff',logging:false,windowWidth:W+40,
+    ignoreElements:n=>n.parentNode===document.body&&n!==stage});
+   if(i)pdf.addPage();pdf.addImage(cv.toDataURL('image/jpeg',.82),'JPEG',10,10,190,190*cv.height/cv.width)}
+  return pdf.output('blob');
+ }finally{stage.remove()}
+}
+let blob=null;
+window.claude.use('downloads').then(dl=>{if(!dl)return;sum.prepend(b);
+ b.onclick=async()=>{b.disabled=true;
+  try{blob=await make();await dl.save({filename:'베트남여행_일정표.pdf',data:blob});b.textContent=LABEL}
+  catch(e){const c=e&&e.code;b.textContent=c==='declined'?LABEL:c==='host_unavailable'?'이 앱에서는 저장 불가 · 브라우저로 열어주세요':'PDF를 만들지 못했어요 · 다시 누르기'}
+  b.disabled=false}})
 })();
 
 

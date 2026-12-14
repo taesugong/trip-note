@@ -62,6 +62,27 @@ dialog.edit label{display:block;border:0;padding:0;margin:0 0 8px;font-size:.85r
 dialog.edit label.ck{display:flex;align-items:center;gap:8px}dialog.edit label.ck input{width:20px;height:20px;margin:0}dialog.edit .two .copy{margin:0;height:46px}
 .menu{font-size:.86rem;color:var(--sea);font-weight:600}#p-check .acts{margin:0 0 6px}#p-check .copy{margin:0}#p-check .card h3{margin-top:14px}
 .card .pbar{margin:8px 0 0;align-items:center}.card .pbar .vbtn,.card .pbar .map{margin:0;padding:6px 16px;font-size:.88rem}
+.printbtn{margin:14px 0 0}
+@media print{
+@page{size:A4;margin:12mm}
+:root,:root:not([data-theme="light"]){--bg:#fff;--card:#fff;--ink:#111;--mute:#444;--line:#bbb;--sea:#0b6e75;--star:#fff1cc;--starline:#d18b00;color-scheme:light}
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+html{font-size:14px}body{font-size:11.5px;background:#fff}.time{white-space:nowrap;font-size:11px}.tl:not(.sub) .it{grid-template-columns:74px minmax(0,1fr)}header,main{max-width:none;padding-left:0;padding-right:0}
+nav,dialog,#vw,.pbar,.acts,.map,.vbtn,.copy,.printbtn,.reload,#p-money form,#p-money #dbmsg,#p-money #scopes,#p-money section:last-child,#p-sum h2:has(+.card .vbtn),#p-sum .card:has(.vbtn.big){display:none!important}
+.panel,.panel[hidden]{display:block!important}
+h2{font-size:1.25rem;break-after:avoid;border-bottom:2px solid var(--sea);padding-bottom:3px}h3,.stay{break-after:avoid}
+html,body,main{padding-bottom:0!important;margin-bottom:0!important;min-height:0!important}body>:not(header):not(main):not(.panel){display:none!important}#p-money,#p-check{break-before:page}#p-check .card{break-inside:auto}.tiles{break-inside:avoid}
+.it,.card,label{break-inside:avoid}.it{padding-top:5px;padding-bottom:5px}.card{padding:8px 10px;margin:6px 0}label{padding:3px 0}#p-check label{padding:1px 0!important;min-height:0!important}#p-check h3{margin:6px 0 2px}
+}
+.pdfstage{position:absolute;left:-10000px;top:0;--bg:#fff;--card:#fff;--ink:#111;--mute:#444;--line:#bbb;--sea:#0b6e75;--star:#fff1cc;--starline:#d18b00;color-scheme:light}
+.pdfpage{width:718px;height:1040px;overflow:hidden;background:#fff;color:#111;font-size:13px;line-height:1.45;display:flow-root}
+.pdfpage *{animation:none!important;transition:none!important;box-shadow:none!important}
+.pdfpage .panel{display:block!important;margin:0;padding:0}
+.pdfpage h2{margin:10px 0 6px;font-size:1.3rem;border-bottom:2px solid var(--sea);padding-bottom:4px}
+.pdfpage .it{padding-top:6px;padding-bottom:6px}.pdfpage .tl:not(.sub) .it{grid-template-columns:86px minmax(0,1fr)}.pdfpage .time{white-space:nowrap}
+.pdfpage .card{margin:6px 0;padding:8px 10px}.pdfpage label{padding:2px 0;min-height:0}
+.pdfpage .donut{width:180px;height:180px}
+.pdfpage .time{font-variant-numeric:normal!important;letter-spacing:0}.pdfpage summary{list-style:none;display:block}.pdfpage summary::marker,.pdfpage summary::-webkit-details-marker{content:'';display:none}
 #vw{position:fixed;inset:0;z-index:9;background:var(--card);overflow:auto;padding:0 14px 30px}#vw[hidden]{display:none}
 #vw .top{position:sticky;top:0;background:var(--card);display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0}#vw h3{margin:0}#vw h4{margin:18px 0 6px}#vw p{margin:8px 0 4px;font-weight:700}
 #vw .top button{font:inherit;font-weight:700;padding:8px 18px;border:0;border-radius:8px;background:var(--sea);color:var(--bg)}

@@ -191,7 +191,8 @@ document.querySelectorAll('.panel[id^="p-d"]').forEach(panel=>{
  const rawBase=base.find(b=>b.raw);
  // 예전에는 삭제를 누르면 후보 목록 전체가 지워졌으므로 그 경우는 되살린다
  if(rawBase&&!list.some(x=>x.raw)){const at=list.findIndex(y=>mins(y.t)!=null&&mins(y.t)>=19*60);list=[...list];list.splice(at<0?list.length:at,0,rawBase)}
- list=list.map(x=>{if(x.raw)return rawBase?{...rawBase,gone:x.gone,off:x.off}:x;const b=base.find(b=>b.a===x.a);return b?{...x,v:b.v}:x});
+ list=list.map(x=>{if(x.raw)return rawBase?{...rawBase,gone:x.gone,off:x.off}:null;
+  if(x.a&&x.a.startsWith('저녁 (아래 후보'))return base.find(b=>b.a&&b.a.includes('Entrecote'))||x;const b=base.find(b=>b.a===x.a);return b?{...x,v:b.v}:x}).filter(Boolean);
  const bar=el('div','pbar'),tg=el('button','copy inline'),add=el('button','copy inline','+ 일정 추가'),rs=el('button','copy inline','원래대로');
  for(const b of [tg,add,rs])b.type='button';bar.append(tg,add,rs);ol.before(bar);
  const save=()=>{const o=read();o[day]=list;write(o);draw()};

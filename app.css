@@ -53,6 +53,15 @@ i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px
 #list .line small{display:block;color:var(--mute)}#list .acts{display:flex;justify-content:flex-end;gap:8px;padding-bottom:8px}#list .acts button{font:inherit;font-size:.85rem;padding:5px 16px;border:1px solid var(--sea);border-radius:99px;background:none;color:var(--sea);margin:0}
 details>summary{padding:8px 0}
 .meter{margin:8px 0}.meter>div:first-child{display:flex;justify-content:space-between;gap:10px}.meter .bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:4px 0 2px}.meter .bar div{height:100%;background:var(--sea)}.meter .bar div.x{background:var(--starline)}.meter small{color:var(--mute)}
+nav a b,nav a span{display:block;line-height:1.25}nav a b{font-size:.8rem}nav a span{font-size:.6rem;white-space:nowrap}nav a[href^="#d"]{padding:5px 0;letter-spacing:-.05em;min-width:0}nav{column-gap:3px}
+nav a.red{color:#d92c2c;border-color:#d92c2c}nav a.red[aria-current="page"]{background:#d92c2c;border-color:#d92c2c;color:#fff}
+.pbar{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.pbar .copy{margin:0}.copy.inline[hidden]{display:none}.acts{display:flex;gap:6px;margin-top:4px}
+dialog.edit{width:94%;max-width:480px;height:auto;max-height:92%;border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--card);color:var(--ink)}
+dialog.edit::backdrop{background:#0008}dialog.edit h3{margin:0 0 8px}
+dialog.edit label{display:block;border:0;padding:0;margin:0 0 8px;font-size:.85rem;color:var(--mute)}dialog.edit input,dialog.edit textarea{display:block;width:100%;height:auto;font:inherit;padding:9px 10px;margin:2px 0 0;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+dialog.edit label.ck{display:flex;align-items:center;gap:8px}dialog.edit label.ck input{width:20px;height:20px;margin:0}dialog.edit .two .copy{margin:0;height:46px}
+.menu{font-size:.86rem;color:var(--sea);font-weight:600}#p-check .acts{margin:0 0 6px}#p-check .copy{margin:0}#p-check .card h3{margin-top:14px}
+.card .pbar{margin:8px 0 0;align-items:center}.card .pbar .vbtn,.card .pbar .map{margin:0;padding:6px 16px;font-size:.88rem}
 #vw{position:fixed;inset:0;z-index:9;background:var(--card);overflow:auto;padding:0 14px 30px}#vw[hidden]{display:none}
 #vw .top{position:sticky;top:0;background:var(--card);display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0}#vw h3{margin:0}#vw h4{margin:18px 0 6px}#vw p{margin:8px 0 4px;font-weight:700}
 #vw .top button{font:inherit;font-weight:700;padding:8px 18px;border:0;border-radius:8px;background:var(--sea);color:var(--bg)}

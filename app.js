@@ -291,7 +291,7 @@ async function make(){
    const split=node.matches('ol,details,section,.list')||node.id==='list'||node.id==='chart'||(node.matches('.card,div:not(.it):not(.leg):not(.row):not(.tiles):not(.stay):not(.kv),li')&&node.children.length>1&&(node.querySelector('details,ol,label,.row')||node.textContent.length>700));
    if(split&&node.children.length){for(const k of node.children)walk(k,[...wraps,node])}else place(node,wraps)};
   fresh();
-  const panels=['sum','d20','d21','d22','d23','d24','d25','d26','stay','move','ferry','money','check'];
+  const panels=['sum','d20','d21','d22','d23','d24','d25','d26','stay','move','ferry','entry','money','check'];
   for(const id of panels){const p=document.getElementById('p-'+id);if(!p)continue;
    if((id==='money'||id==='check')&&page.childNodes.length){fresh();last=[]}
    for(const k of p.children)walk(k,[p])}
